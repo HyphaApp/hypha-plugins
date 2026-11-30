@@ -1,0 +1,18 @@
+# Same rules as Hypha.
+[lint]
+ignore = [
+    "E501", # line too long
+    "C901", # too complex
+]
+select = [
+    "C", # flake8-comprehensions
+    "B", # flake8-bugbear
+    "E", # pycodestyle errors
+    "F", # pyflakes
+    "I", # iSort
+    "W", # pycodestyle warnings
+]
+
+[lint.isort]
+known-first-party = ["hypha"]
+known-local-folder = ["hypha_*"]

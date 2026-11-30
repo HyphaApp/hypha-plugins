@@ -8,23 +8,25 @@ Translated answers are cached for a week, keyed on the original text, so a submi
 
 ## Installing
 
-The plugin is registered through the `djp` entry point, installing it is all that is needed to enable it.
+The plugin is registered through the `djp` entry point, installing it in Hypha's Python environment is all that is needed to enable it.
 
-From a Hypha checkout with [uv](https://docs.astral.sh/uv/):
+Argos Translate runs its models with [CTranslate2](https://github.com/OpenNMT/CTranslate2), PyTorch is only needed by a sentence splitting library (stanza) it depends on. The CPU only build of PyTorch is all that is needed, so use the PyTorch CPU index as below. Otherwise you get the full CUDA build of PyTorch, several GB of extra packages.
 
-```bash
-uv sync --group translate
+With pip, e.g. in a deployment's requirements file:
+
+```
+--extra-index-url https://download.pytorch.org/whl/cpu
+hypha-translate @ git+https://github.com/HyphaApp/hypha-plugins@hypha_translate-v1.0.0#subdirectory=hypha_translate
 ```
 
-or with pip:
+With uv, in a Hypha checkout after `uv sync`:
 
 ```bash
-python3 -m pip install -r requirements/translate.txt
+uv pip install --extra-index-url https://download.pytorch.org/whl/cpu \
+    "hypha-translate @ git+https://github.com/HyphaApp/hypha-plugins@hypha_translate-v1.0.0#subdirectory=hypha_translate"
 ```
 
-Argos Translate runs its models with [CTranslate2](https://github.com/OpenNMT/CTranslate2), PyTorch is only needed by a sentence splitting library (stanza) it depends on. The CPU only build of PyTorch is therefore all that is needed. Hypha's `translate` dependency group and `requirements/translate.txt` use the PyTorch CPU index on Linux.
-
-If you install this plugin in some other way, make sure to do the same, e.g. `pip install --extra-index-url https://download.pytorch.org/whl/cpu ./plugins/hypha_translate`. Otherwise you get the full CUDA build of PyTorch, several GB of extra packages.
+`uv sync` removes packages that are not in Hypha's lock file, so run the install again after it. `uv run` does not remove them.
 
 ## Installing languages
 
@@ -54,10 +56,11 @@ python3 manage.py uninstall_languages ar_en
 - `{% hook "submission_answers_before" %}`: the loading indicator, and loading the translation for URLs like `?fl=ar&tl=en`.
 - The answers are in the `#rendered-answers` element, which the plugin replaces with the translated version.
 
-## Running the tests
+## Development and tests
 
-From the Hypha checkout, with the `translate` group installed:
+See the [hypha-plugins README](../README.md#development).
 
 ```bash
-uv run pytest plugins/hypha_translate
+uv pip install -e plugins/hypha-plugins/hypha_translate
+uv run pytest plugins/hypha-plugins/hypha_translate
 ```

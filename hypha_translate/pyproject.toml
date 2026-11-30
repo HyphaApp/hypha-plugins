@@ -5,7 +5,9 @@ description = "Machine translation of submissions in Hypha, using Argos Translat
 readme = "README.md"
 requires-python = ">=3.12"
 license = "BSD-3-Clause"
-dependencies = ["argostranslate~=1.11.0"]
+# argostranslate runs its models with CTranslate2, torch is only pulled in via stanza.
+# It is listed here so [tool.uv.sources] below applies to it.
+dependencies = ["argostranslate~=1.11.0", "torch~=2.14.1"]
 
 [project.entry-points.djp]
 hypha_translate = "hypha_translate.djp"
@@ -13,3 +15,13 @@ hypha_translate = "hypha_translate.djp"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+# Use the much smaller CPU only build of torch on Linux (no CUDA/nvidia packages).
+# Used by uv when installing from a path, e.g. `uv pip install -e ./hypha_translate`.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]

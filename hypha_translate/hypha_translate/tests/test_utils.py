@@ -10,6 +10,7 @@ from hypha.apply.stream_forms.blocks import (
     TextFieldBlock,
 )
 from hypha.apply.utils.blocks import RichTextFieldBlock
+
 from hypha_translate.utils import (
     get_translated_form_data,
     translate_html,

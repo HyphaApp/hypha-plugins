@@ -1,0 +1,106 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, to catch changes in Hypha that break a plugin.
+    - cron: "0 5 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uvx ruff check .
+      - run: uvx ruff format --check .
+
+  hypha-refs:
+    runs-on: ubuntu-latest
+    outputs:
+      refs: ${{ steps.refs.outputs.refs }}
+    steps:
+      - id: refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api repos/HyphaApp/hypha/releases/latest --jq .tag_name)
+          echo "refs=[\"main\", \"$latest\"]" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: hypha-refs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    name: test (${{ matrix.plugin }}, hypha ${{ matrix.hypha-ref }})
+    env:
+      DATABASE_URL: postgres://hypha:hypha@localhost/hypha?sslmode=disable
+      DJANGO_SETTINGS_MODULE: hypha.settings.test
+      SEND_MESSAGES: false
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: hypha
+          POSTGRES_PASSWORD: hypha
+          POSTGRES_DB: hypha
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each plugin is installed and tested on its own.
+        plugin: [hypha_translate]
+        hypha-ref: ${{ fromJSON(needs.hypha-refs.outputs.refs) }}
+        # And all plugins installed together, to catch clashes between them.
+        include:
+          - plugin: all
+            hypha-ref: main
+
+    steps:
+      - name: Check out Hypha
+        uses: actions/checkout@v7
+        with:
+          repository: HyphaApp/hypha
+          ref: ${{ matrix.hypha-ref }}
+
+      - name: Check out plugins
+        uses: actions/checkout@v7
+        with:
+          path: plugins/hypha-plugins
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+
+      - name: Install Hypha and plugins
+        run: |
+          uv venv
+          uv sync --frozen
+          if [ "${{ matrix.plugin }}" = "all" ]; then
+            dirs=$(dirname plugins/hypha-plugins/*/pyproject.toml)
+          else
+            dirs="plugins/hypha-plugins/${{ matrix.plugin }}"
+          fi
+          for dir in $dirs; do
+            uv pip install -e "$dir"
+          done
+          echo "TEST_PATHS=$(echo $dirs)" >> "$GITHUB_ENV"
+
+      - name: Create static_compiled dir
+        run: mkdir hypha/static_compiled
+
+      - name: Run pytest
+        run: uv run pytest $TEST_PATHS
