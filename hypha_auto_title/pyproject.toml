@@ -1,0 +1,15 @@
+[project]
+name = "hypha-auto-title"
+version = "1.0.0"
+description = "Hide the application title field in Hypha and set the title from a template."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "BSD-3-Clause"
+dependencies = []
+
+[project.entry-points.djp]
+hypha_auto_title = "hypha_auto_title.djp"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
