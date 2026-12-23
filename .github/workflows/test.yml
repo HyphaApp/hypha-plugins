@@ -63,7 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         # Each plugin is installed and tested on its own.
-        plugin: [hypha_translate]
+        plugin: [hypha_auto_title, hypha_translate]
         hypha-ref: ${{ fromJSON(needs.hypha-refs.outputs.refs) }}
         # And all plugins installed together, to catch clashes between them.
         include:

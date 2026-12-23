@@ -6,6 +6,7 @@ Each directory is a separate Python package with its own dependencies and versio
 
 | Plugin | Description |
 |--------|-------------|
+| [hypha_auto_title](hypha_auto_title/README.md) | Hide the application title field for chosen funds and labs, and set the title from a template. |
 | [hypha_translate](hypha_translate/README.md) | Machine translation of submissions, using Argos Translate. |
 
 ## Installing a plugin
@@ -53,7 +54,7 @@ uvx ruff check . && uvx ruff format .
 
 Create a new directory with a `pyproject.toml` (with a `djp` entry point) and the Django app package in it, see `hypha_translate`. Add the directory to the `plugin` matrix in `.github/workflows/test.yml` and to the table above.
 
-Plugins can use Hypha's [template hook points](https://github.com/HyphaApp/hypha/blob/main/docs/references/plugins.md) to add content to Hypha's pages.
+Plugins can use Hypha's [template hook points and plugin hooks](https://github.com/HyphaApp/hypha/blob/main/docs/references/plugins.md) to add content to Hypha's pages and change its behaviour.
 
 ## Releases
 
